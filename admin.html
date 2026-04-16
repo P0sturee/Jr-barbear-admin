@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — JR Barbearia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ---- RESET & VARS ---- */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --black: #0b0b0b; --black-mid: #111; --black-card: #161616;
+      --gold: #d4af37; --gold-light: #f0cc5a; --gold-dim: rgba(212,175,55,0.12);
+      --white: #fff; --gray: #888; --gray-light: #ccc;
+      --green: #2ecc71; --red: #e74c3c;
+      --font-d: 'Playfair Display', serif;
+      --font-b: 'Montserrat', sans-serif;
+      --radius: 12px; --radius-lg: 18px;
+      --transition: all 0.3s ease;
+    }
+
+```
+html { font-size: 16px; }
+body {
+  background: var(--black); color: var(--white);
+  font-family: var(--font-b); -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+a { text-decoration: none; color: inherit; }
+
+/* ---- LOGIN SCREEN ---- */
+#loginScreen {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 100vh; padding: 20px;
+  background: radial-gradient(ellipse 60% 50% at 50% 40%, rgba(212,175,55,0.07) 0%, transparent 60%),
+              var(--black);
+}
+
+.login-box {
+  background: var(--black-card);
+  border: 1px solid rgba(212,175,55,0.2);
+  border-radius: var(--radius-lg);
+  padding: 44px 36px;
+  width: 100%; max-width: 400px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 40px rgba(212,175,55,0.08);
+}
+
+.login-logo { margin-bottom: 32px; }
+.login-logo .jr {
+  font-family: var(--font-d); font-size: 3rem; font-weight: 700;
+  color: var(--gold); text-shadow: 0 0 20px rgba(212,175,55,0.4);
+  display: block; line-height: 1;
+}
+.login-logo .sub {
+  font-size: 0.7rem; letter-spacing: 0.3em; text-transform: uppercase;
+  color: var(--gray-light); margin-top: 4px; display: block;
+}
+.login-logo .tag {
+  font-size: 0.65rem; color: var(--gold); letter-spacing: 0.2em;
+  margin-top: 8px; display: block; opacity: 0.7;
+}
+
+.login-box h2 {
+  font-family: var(--font-d); font-size: 1.4rem;
+  color: var(--white); margin-bottom: 24px;
+}
+
+.lg-group { margin-bottom: 16px; text-align: left; }
+.lg-group label {
+  display: block; font-size: 0.72rem; font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 8px;
+}
+.lg-group input {
+  width: 100%; background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius);
+  padding: 13px 16px; font-family: var(--font-b); font-size: 0.95rem;
+  color: var(--white); outline: none; transition: var(--transition);
+}
+.lg-group input:focus {
+  border-color: var(--gold); background: rgba(212,175,55,0.05);
+  box-shadow: 0 0 0 3px rgba(212,175,55,0.1);
+}
+
+.btn-gold {
+  width: 100%; background: linear-gradient(135deg, var(--gold), var(--gold-light), #a8880f);
+  color: var(--black); font-family: var(--font-b); font-weight: 700;
+  font-size: 0.95rem; letter-spacing: 0.05em; padding: 15px;
+  border: none; border-radius: 50px; cursor: pointer;
+  box-shadow: 0 4px 20px rgba(212,175,55,0.4);
+  transition: var(--transition); margin-top: 8px;
+}
+.btn-gold:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(212,175,55,0.5); }
+
+.login-error {
+  color: var(--red); font-size: 0.82rem;
+  margin-top: 12px; display: none;
+}
+
+/* ---- ADMIN PANEL ---- */
+#adminPanel { display: none; min-height: 100vh; }
+
+/* Sidebar */
+.admin-header {
+  background: rgba(17,17,17,0.98);
+  border-bottom: 1px solid rgba(212,175,55,0.15);
+  backdrop-filter: blur(20px);
+  position: sticky; top: 0; z-index: 100;
+  padding: 0 24px;
+}
+
+.admin-header-inner {
+  max-width: 1200px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 0;
+}
+
+.admin-logo { display: flex; align-items: baseline; gap: 6px; }
+.admin-logo .jr { font-family: var(--font-d); font-size: 1.6rem; color: var(--gold); line-height: 1; }
+.admin-logo .txt { font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gray-light); }
+.admin-logo .badge {
+  font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+  background: var(--gold-dim); color: var(--gold); border: 1px solid rgba(212,175,55,0.3);
+  padding: 3px 10px; border-radius: 50px; margin-left: 10px;
+}
+
+.btn-logout {
+  background: rgba(231,76,60,0.1); border: 1px solid rgba(231,76,60,0.3);
+  color: var(--red); font-family: var(--font-b); font-size: 0.78rem;
+  font-weight: 600; letter-spacing: 0.05em; padding: 8px 18px;
+  border-radius: 50px; cursor: pointer; transition: var(--transition);
+}
+.btn-logout:hover { background: rgba(231,76,60,0.2); }
+
+/* Main content */
+.admin-main {
+  max-width: 1200px; margin: 0 auto;
+  padding: 32px 20px 60px;
+}
+
+/* Stats bar */
+.stats-row {
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 16px; margin-bottom: 32px;
+}
+
+.stat-card {
+  background: var(--black-card);
+  border: 1px solid rgba(212,175,55,0.12);
+  border-radius: var(--radius-lg); padding: 20px;
+  text-align: center;
+}
+.stat-card .num {
+  font-family: var(--font-d); font-size: 2rem; font-weight: 700;
+  color: var(--gold); display: block; line-height: 1;
+}
+.stat-card .lbl {
+  font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--gray); margin-top: 6px; display: block;
+}
+
+/* Controls */
+.controls-row {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 12px; margin-bottom: 20px;
+}
+
+.controls-row h2 {
+  font-family: var(--font-d); font-size: 1.4rem;
+  color: var(--white);
+}
+.controls-row h2 span { color: var(--gold); }
+
+.filter-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.filter-btn {
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+  color: var(--gray-light); font-family: var(--font-b); font-size: 0.75rem;
+  font-weight: 600; letter-spacing: 0.05em; padding: 7px 16px;
+  border-radius: 50px; cursor: pointer; transition: var(--transition);
+}
+.filter-btn.active, .filter-btn:hover {
+  background: var(--gold-dim); border-color: var(--gold); color: var(--gold);
+}
+
+.btn-clear-all {
+  background: rgba(231,76,60,0.08); border: 1px solid rgba(231,76,60,0.25);
+  color: var(--red); font-family: var(--font-b); font-size: 0.75rem;
+  font-weight: 600; padding: 7px 16px; border-radius: 50px;
+  cursor: pointer; transition: var(--transition);
+}
+.btn-clear-all:hover { background: rgba(231,76,60,0.18); }
+
+/* Empty state */
+.empty-state {
+  text-align: center; padding: 60px 20px;
+}
+.empty-icon { font-size: 3rem; margin-bottom: 16px; opacity: 0.4; }
+.empty-state p { color: var(--gray); font-size: 0.9rem; }
+
+/* Table / Cards */
+.appointments-list { display: grid; gap: 14px; }
+
+.appt-card {
+  background: var(--black-card);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: var(--radius-lg); padding: 20px 22px;
+  transition: var(--transition);
+  position: relative; overflow: hidden;
+}
+.appt-card::before {
+  content: ''; position: absolute;
+  left: 0; top: 0; bottom: 0; width: 3px;
+  background: var(--gold);
+}
+.appt-card.concluido::before { background: var(--green); }
+.appt-card.concluido { opacity: 0.6; }
+
+.appt-card:hover { border-color: rgba(212,175,55,0.2); }
+
+.appt-top {
+  display: flex; align-items: flex-start;
+  justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  margin-bottom: 12px;
+}
+
+.appt-name {
+  font-family: var(--font-d); font-size: 1.05rem;
+  font-weight: 700; color: var(--white);
+}
+
+.appt-status {
+  font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; padding: 4px 12px; border-radius: 50px;
+}
+.appt-status.pendente { background: rgba(212,175,55,0.12); color: var(--gold); border: 1px solid rgba(212,175,55,0.3); }
+.appt-status.concluido { background: rgba(46,204,113,0.12); color: var(--green); border: 1px solid rgba(46,204,113,0.3); }
+
+.appt-info {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 8px 16px; margin-bottom: 14px;
+}
+
+.appt-info-item { }
+.appt-info-item .key {
+  font-size: 0.65rem; font-weight: 600; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: 2px;
+}
+.appt-info-item .val {
+  font-size: 0.88rem; color: var(--gray-light);
+}
+
+.appt-obs {
+  background: rgba(255,255,255,0.03); border-radius: 8px;
+  padding: 10px 14px; margin-bottom: 14px;
+  font-size: 0.83rem; color: var(--gray); font-style: italic;
+}
+
+.appt-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.btn-done {
+  background: rgba(46,204,113,0.1); border: 1px solid rgba(46,204,113,0.3);
+  color: var(--green); font-family: var(--font-b); font-size: 0.78rem;
+  font-weight: 600; padding: 8px 18px; border-radius: 50px;
+  cursor: pointer; transition: var(--transition);
+}
+.btn-done:hover { background: rgba(46,204,113,0.2); }
+
+.btn-delete {
+  background: rgba(231,76,60,0.08); border: 1px solid rgba(231,76,60,0.25);
+  color: var(--red); font-family: var(--font-b); font-size: 0.78rem;
+  font-weight: 600; padding: 8px 18px; border-radius: 50px;
+  cursor: pointer; transition: var(--transition);
+}
+.btn-delete:hover { background: rgba(231,76,60,0.2); }
+
+.btn-whats {
+  background: rgba(37,211,102,0.1); border: 1px solid rgba(37,211,102,0.25);
+  color: #25d366; font-family: var(--font-b); font-size: 0.78rem;
+  font-weight: 600; padding: 8px 18px; border-radius: 50px;
+  cursor: pointer; transition: var(--transition);
+}
+.btn-whats:hover { background: rgba(37,211,102,0.2); }
+
+.appt-date-tag {
+  font-size: 0.72rem; color: var(--gray); margin-top: 10px;
+}
+
+/* Modal confirm delete */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.8); backdrop-filter: blur(6px);
+  z-index: 999; align-items: center; justify-content: center; padding: 20px;
+}
+.modal-overlay.show { display: flex; }
+.modal-box {
+  background: var(--black-card); border: 1px solid rgba(212,175,55,0.2);
+  border-radius: var(--radius-lg); padding: 32px 28px; max-width: 380px; width: 100%;
+  text-align: center;
+}
+.modal-box h3 { font-family: var(--font-d); font-size: 1.3rem; margin-bottom: 10px; }
+.modal-box p { color: var(--gray); font-size: 0.88rem; margin-bottom: 24px; }
+.modal-actions { display: flex; gap: 12px; justify-content: center; }
+
+/* Toast */
+.admin-toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: rgba(11,11,11,0.97); border: 1px solid rgba(212,175,55,0.3);
+  color: var(--gold); padding: 12px 24px; border-radius: 50px;
+  font-size: 0.82rem; font-weight: 500; z-index: 9999;
+  animation: toastSlide 0.3s ease; display: none; white-space: nowrap;
+}
+@keyframes toastSlide {
+  from { opacity: 0; transform: translateX(-50%) translateY(10px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+/* Responsive */
+@media (min-width: 640px) {
+  .stats-row { grid-template-columns: repeat(4, 1fr); }
+  .appt-info { grid-template-columns: repeat(3, 1fr); }
+}
+```
+
+  </style>
+</head>
+<body>
+
+  <!-- ===== LOGIN ===== -->
+
+  <div id="loginScreen">
+    <div class="login-box">
+      <div class="login-logo">
+        <span class="jr">JR</span>
+        <span class="sub">Barbearia</span>
+        <span class="tag">✦ Painel Administrativo ✦</span>
+      </div>
+      <h2>Acesso Restrito</h2>
+      <div class="lg-group">
+        <label for="lgUser">Usuário</label>
+        <input type="text" id="lgUser" placeholder="admin" autocomplete="username" />
+      </div>
+      <div class="lg-group">
+        <label for="lgPass">Senha</label>
+        <input type="password" id="lgPass" placeholder="••••••••" autocomplete="current-password" />
+      </div>
+      <button class="btn-gold" id="btnLogin">Entrar</button>
+      <p class="login-error" id="loginError">Usuário ou senha incorretos</p>
+    </div>
+  </div>
+
+  <!-- ===== ADMIN PANEL ===== -->
+
+  <div id="adminPanel">
+
+```
+<!-- Header -->
+<header class="admin-header">
+  <div class="admin-header-inner">
+    <div class="admin-logo">
+      <span class="jr">JR</span>
+      <span class="txt">Barbearia</span>
+      <span class="badge">Admin</span>
+    </div>
+    <button class="btn-logout" id="btnLogout">Sair</button>
+  </div>
+</header>
+
+<main class="admin-main">
+
+  <!-- Stats -->
+  <div class="stats-row" id="statsRow">
+    <div class="stat-card">
+      <span class="num" id="statTotal">0</span>
+      <span class="lbl">Total</span>
+    </div>
+    <div class="stat-card">
+      <span class="num" id="statPendente">0</span>
+      <span class="lbl">Pendentes</span>
+    </div>
+    <div class="stat-card">
+      <span class="num" id="statConcluido">0</span>
+      <span class="lbl">Concluídos</span>
+    </div>
+    <div class="stat-card">
+      <span class="num" id="statHoje">0</span>
+      <span class="lbl">Hoje</span>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls-row">
+    <h2>Agendamentos <span>✦</span></h2>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+      <div class="filter-btns">
+        <button class="filter-btn active" data-filter="todos">Todos</button>
+        <button class="filter-btn" data-filter="pendente">Pendentes</button>
+        <button class="filter-btn" data-filter="concluido">Concluídos</button>
+      </div>
+      <button class="btn-clear-all" id="btnClearAll">Limpar tudo</button>
+    </div>
+  </div>
+
+  <!-- List -->
+  <div id="appointmentsList" class="appointments-list"></div>
+
+</main>
+```
+
+  </div>
+
+  <!-- Modal confirm delete -->
+
+  <div class="modal-overlay" id="modalDelete">
+    <div class="modal-box">
+      <h3>Excluir agendamento?</h3>
+      <p>Esta ação não pode ser desfeita.</p>
+      <div class="modal-actions">
+        <button class="btn-done" id="modalCancel">Cancelar</button>
+        <button class="btn-delete" id="modalConfirm">Excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+
+  <div class="admin-toast" id="adminToast"></div>
+
+  <script>
+    /* ---- CREDENCIAIS (altere conforme necessário) ---- */
+    const ADMIN_USER = 'admin';
+    const ADMIN_PASS = 'jr2025';
+    const WHATS = '5541999693784';
+
+    let currentFilter = 'todos';
+    let deleteTargetId = null;
+
+    /* ---- LOGIN ---- */
+    const loginScreen = document.getElementById('loginScreen');
+    const adminPanel  = document.getElementById('adminPanel');
+
+    function checkLogin() {
+      return sessionStorage.getItem('jr_admin') === 'true';
+    }
+
+    if (checkLogin()) showPanel();
+
+    document.getElementById('btnLogin').addEventListener('click', doLogin);
+    document.getElementById('lgPass').addEventListener('keydown', e => {
+      if (e.key === 'Enter') doLogin();
+    });
+
+    function doLogin() {
+      const u = document.getElementById('lgUser').value.trim();
+      const p = document.getElementById('lgPass').value;
+      if (u === ADMIN_USER && p === ADMIN_PASS) {
+        sessionStorage.setItem('jr_admin', 'true');
+        showPanel();
+      } else {
+        document.getElementById('loginError').style.display = 'block';
+        document.getElementById('lgPass').value = '';
+      }
+    }
+
+    function showPanel() {
+      loginScreen.style.display = 'none';
+      adminPanel.style.display = 'block';
+      renderAll();
+    }
+
+    document.getElementById('btnLogout').addEventListener('click', () => {
+      sessionStorage.removeItem('jr_admin');
+      location.reload();
+    });
+
+    /* ---- DATA ---- */
+    function getAgendamentos() {
+      return JSON.parse(localStorage.getItem('jr_agendamentos') || '[]');
+    }
+
+    function saveAgendamentos(list) {
+      localStorage.setItem('jr_agendamentos', JSON.stringify(list));
+    }
+
+    /* ---- RENDER ---- */
+    function renderAll() {
+      updateStats();
+      renderList();
+    }
+
+    function updateStats() {
+      const all = getAgendamentos();
+      const today = new Date().toISOString().split('T')[0];
+
+      document.getElementById('statTotal').textContent     = all.length;
+      document.getElementById('statPendente').textContent  = all.filter(a => a.status !== 'concluido').length;
+      document.getElementById('statConcluido').textContent = all.filter(a => a.status === 'concluido').length;
+      document.getElementById('statHoje').textContent      = all.filter(a => a.data === today).length;
+    }
+
+    function renderList() {
+      const all = getAgendamentos();
+      const container = document.getElementById('appointmentsList');
+
+      let filtered = all;
+      if (currentFilter === 'pendente')  filtered = all.filter(a => a.status !== 'concluido');
+      if (currentFilter === 'concluido') filtered = all.filter(a => a.status === 'concluido');
+
+      // Mais recentes primeiro
+      filtered = [...filtered].reverse();
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">📋</div>
+            <p>Nenhum agendamento encontrado.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(a => `
+        <div class="appt-card ${a.status === 'concluido' ? 'concluido' : ''}" id="card-${a.id}">
+          <div class="appt-top">
+            <span class="appt-name">${escHtml(a.nome)}</span>
+            <span class="appt-status ${a.status === 'concluido' ? 'concluido' : 'pendente'}">
+              ${a.status === 'concluido' ? '✓ Concluído' : '⏳ Pendente'}
+            </span>
+          </div>
+          <div class="appt-info">
+            <div class="appt-info-item">
+              <div class="key">Telefone</div>
+              <div class="val">${escHtml(a.telefone)}</div>
+            </div>
+            <div class="appt-info-item">
+              <div class="key">Serviço</div>
+              <div class="val">${escHtml(a.servico)}</div>
+            </div>
+            <div class="appt-info-item">
+              <div class="key">Data</div>
+              <div class="val">${formatarData(a.data)}</div>
+            </div>
+            <div class="appt-info-item">
+              <div class="key">Horário</div>
+              <div class="val">${escHtml(a.horario)}</div>
+            </div>
+          </div>
+          ${a.obs && a.obs !== '—' ? `<div class="appt-obs">💬 ${escHtml(a.obs)}</div>` : ''}
+          <div class="appt-actions">
+            ${a.status !== 'concluido'
+              ? `<button class="btn-done" onclick="markDone(${a.id})">✓ Concluído</button>`
+              : `<button class="btn-done" onclick="markPending(${a.id})">↩ Reabrir</button>`
+            }
+            <button class="btn-whats" onclick="contactWhats(${a.id})">📲 WhatsApp</button>
+            <button class="btn-delete" onclick="confirmDelete(${a.id})">🗑 Excluir</button>
+          </div>
+          <div class="appt-date-tag">Agendado em: ${a.criadoEm || '—'}</div>
+        </div>
+      `).join('');
+    }
+
+    /* ---- ACTIONS ---- */
+    function markDone(id) {
+      const list = getAgendamentos();
+      const idx  = list.findIndex(a => a.id === id);
+      if (idx > -1) {
+        list[idx].status = 'concluido';
+        saveAgendamentos(list);
+        renderAll();
+        toast('Marcado como concluído ✓');
+      }
+    }
+
+    function markPending(id) {
+      const list = getAgendamentos();
+      const idx  = list.findIndex(a => a.id === id);
+      if (idx > -1) {
+        list[idx].status = 'pendente';
+        saveAgendamentos(list);
+        renderAll();
+        toast('Reaberto como pendente');
+      }
+    }
+
+    function contactWhats(id) {
+      const list = getAgendamentos();
+      const a    = list.find(x => x.id === id);
+      if (!a) return;
+      const msg = encodeURIComponent(
+`Olá ${a.nome}, tudo bem? Aqui é a JR Barbearia. Seu agendamento está confirmado!
+
+📅 Data: ${formatarData(a.data)}
+🕐 Horário: ${a.horario}
+✂️ Serviço: ${a.servico}
+
+Te esperamos! 💈`
+      );
+      window.open(`https://wa.me/${a.telefone.replace(/\D/g,'')}?text=${msg}`, '_blank');
+    }
+
+    /* ---- DELETE ---- */
+    const modalDelete = document.getElementById('modalDelete');
+
+    function confirmDelete(id) {
+      deleteTargetId = id;
+      modalDelete.classList.add('show');
+    }
+
+    document.getElementById('modalCancel').addEventListener('click', () => {
+      modalDelete.classList.remove('show');
+      deleteTargetId = null;
+    });
+
+    document.getElementById('modalConfirm').addEventListener('click', () => {
+      if (deleteTargetId !== null) {
+        const list = getAgendamentos().filter(a => a.id !== deleteTargetId);
+        saveAgendamentos(list);
+        renderAll();
+        toast('Agendamento excluído');
+      }
+      modalDelete.classList.remove('show');
+      deleteTargetId = null;
+    });
+
+    /* ---- CLEAR ALL ---- */
+    document.getElementById('btnClearAll').addEventListener('click', () => {
+      if (confirm('Tem certeza que deseja excluir TODOS os agendamentos? Esta ação é irreversível.')) {
+        localStorage.removeItem('jr_agendamentos');
+        renderAll();
+        toast('Todos os agendamentos foram removidos');
+      }
+    });
+
+    /* ---- FILTER BUTTONS ---- */
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        renderList();
+      });
+    });
+
+    /* ---- UTILS ---- */
+    function formatarData(iso) {
+      if (!iso) return '—';
+      const [y, m, d] = iso.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function escHtml(str) {
+      const d = document.createElement('div');
+      d.appendChild(document.createTextNode(str || ''));
+      return d.innerHTML;
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('adminToast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.display = 'none'; }, 3000);
+    }
+
+    // Fecha modal ao clicar fora
+    modalDelete.addEventListener('click', e => {
+      if (e.target === modalDelete) {
+        modalDelete.classList.remove('show');
+        deleteTargetId = null;
+      }
+    });
+  </script>
+
+</body>
+</html>
